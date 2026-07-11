@@ -623,24 +623,33 @@ def predict_harian():
 
         tscv_splits = min(5, max(2, split_idx // 10))
         tscv = TimeSeriesSplit(n_splits=tscv_splits)
-        rf_search = RandomForestRegressor(random_state=42, n_jobs=-1)
-        grid_search = GridSearchCV(rf_search, PARAM_GRID_HARIAN, cv=tscv,
-                                    scoring='neg_mean_squared_error', n_jobs=-1)
-        grid_search.fit(X.iloc[:split_idx], y.iloc[:split_idx])
-        best_params = grid_search.best_params_
+       best_params = {
+    "n_estimators": 100,
+    "max_depth": 10,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1
+}
 
         # Walk-forward: retrain tiap langkah, prediksi 1 hari berikutnya
         y_pred_test = []
         for i in range(split_idx, len(df)):
             X_tr, y_tr = X.iloc[:i], y.iloc[:i]
-            rf_step = RandomForestRegressor(random_state=42, n_jobs=-1, **best_params)
+            rf_step =RandomForestRegressor(
+    random_state=42,
+    n_jobs=1,
+    **best_params
+)
             rf_step.fit(X_tr, y_tr)
             y_pred_test.append(rf_step.predict(X.iloc[[i]])[0])
         y_pred_test = np.array(y_pred_test)
         y_test = y.iloc[split_idx:]
 
         # Model final: dilatih ulang pakai SEMUA data untuk prediksi masa depan
-        best_model = RandomForestRegressor(random_state=42, n_jobs=-1, **best_params)
+        best_model =RandomForestRegressor(
+    random_state=42,
+    n_jobs=1,
+    **best_params
+)
         best_model.fit(X, y)
 
         importance = dict(zip(feature_cols, best_model.feature_importances_.round(4).tolist()))
