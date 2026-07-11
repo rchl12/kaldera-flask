@@ -577,21 +577,6 @@ PARAM_GRID_HARIAN = {
 # ================================================================
 @app.route('/predict/harian', methods=['POST'])
 def predict_harian():
-    """
-    Body JSON yang diharapkan:
-    {
-      "data": [ {"tanggal": "2025-01-01", "jumlah": 812}, ... ],
-      "n_future": 30   # opsional, default 30 hari ke depan
-    }
-    Kolom breakdown (dewasa/pelajar/balita/mancanegara) SENGAJA tidak
-    diminta di sini -- kalau ada, cukup kirim total di 'jumlah' saja,
-    supaya tidak terulang masalah data leakage seperti versi bulanan lama.
-
-    Fitur cuaca (curah hujan & suhu maksimum) diambil OTOMATIS dari
-    Open-Meteo -- staff/PHP TIDAK perlu kirim data cuaca manual. Lihat
-    get_cuaca_tanggal() untuk urutan sumber (historis -> forecast 16 hari
-    -> klimatologi bulanan sebagai fallback terakhir).
-    """
     try:
         payload = request.get_json()
         if not payload or 'data' not in payload:
@@ -816,9 +801,14 @@ def predict_harian():
             }
         })
 
-    except Exception as e:
-        import traceback
-        return jsonify({'success': False, 'message': str(e), 'trace': traceback.format_exc()}), 500
+   except Exception as e:
+    import traceback
+    traceback.print_exc()
+
+    return jsonify({
+        "success": False,
+        "message": str(e)
+    }), 500
 
 
 # ================================================================
